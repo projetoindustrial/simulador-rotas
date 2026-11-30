@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de rotas de valorização de resíduos</title>
+<meta name="description" content="Resultados de modelos verificados para transformar resíduos plásticos em carbono sólido, carvão ativado e monômeros, com a fonte e o limite de cada número.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDEFEE; --paper:#F8F9F7; --ink:#1C2428; --muted:#56626A; --line:#CBD2D4; --line-strong:#8E9AA0;
+  --focus:#B4531F; --char:#3A4146;
+  --cera:#B8893D; --gas:#6F9AAA; --solido:#3A4146;
+  --h2:#3E7C8C; --co:#B5532F; --co2:#8C8F5E; --ch4:#7C6A9C; --h2o:#8FB7C9; --outros:#B9BEBF;
+  --heat:linear-gradient(90deg,#5E2417 0%,#A8431F 28%,#E08A2E 58%,#F2C879 82%,#FBF1D6 100%);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#13181B;--paper:#1A2024;--ink:#E8EDED;--muted:#9AA7AC;--line:#2D373C;--line-strong:#5A686E;--focus:#E39A5B;--char:#C9D1D3;--solido:#C9D1D3;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#13181B;--paper:#1A2024;--ink:#E8EDED;--muted:#9AA7AC;--line:#2D373C;--line-strong:#5A686E;--focus:#E39A5B;--char:#C9D1D3;--solido:#C9D1D3;color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 56px}
+header.top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{font:600 clamp(28px,5vw,44px)/1.1 var(--serif);margin:0 0 8px;letter-spacing:-.01em;max-width:18ch}
+.lede{max-width:62ch;color:var(--muted);margin:0 0 4px}
+.theme{background:none;border:1px solid var(--line-strong);color:var(--ink);padding:8px 12px;border-radius:999px;font:500 14px var(--sans);cursor:pointer}
+.views{display:flex;gap:4px;margin:26px 0 18px;border-bottom:1px solid var(--line)}
+.views button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:500 16px var(--sans);color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.views button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:18px}
+.routes button{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:500 15px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.routes button small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.routes button[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stage{display:grid;grid-template-columns:1fr;gap:18px}
+@media (min-width:900px){.stage{grid-template-columns:minmax(300px,380px) 1fr;align-items:start}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ctl{margin-bottom:22px}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:8px}
+.ctl output{font:600 22px var(--serif)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--heat);border:1px solid var(--line-strong)}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--heat);border:1px solid var(--line-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;border-radius:5px;background:var(--ink);border:3px solid var(--paper);margin-top:-10px;box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:24px;border-radius:5px;background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--ink)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--bg);border:1px solid var(--line-strong);color:var(--ink);border-radius:8px;padding:8px 12px;font:500 15px var(--sans);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:18px}
+.big{font:600 clamp(48px,9vw,72px)/1 var(--serif);letter-spacing:-.02em;margin:0}
+.big span{font-size:.45em;margin-left:4px}
+.cap{margin:6px 0 14px;max-width:34ch}
+.badge{display:inline-block;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+.badge.ok{border-color:var(--ink);font-weight:600}
+.bar{display:flex;height:22px;border-radius:5px;overflow:hidden;border:1px solid var(--line-strong);margin:8px 0}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:0 0 14px;padding:0;list-style:none}
+.leg li{display:flex;align-items:center;gap:6px}
+.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line-strong)}
+h2{font:600 22px/1.25 var(--serif);margin:0 0 6px}
+h3{font:600 17px var(--sans);margin:18px 0 6px}
+svg.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:12px var(--sans)}
+.chart .val{fill:var(--ink);font:600 14px var(--sans)}
+.chart .lbl{fill:var(--ink);font:500 12px var(--sans)}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:600}
+details p,details li{max-width:68ch}
+.muted{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 22px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.facts dt{font-size:13px;color:var(--muted)} .facts dd{margin:0;font:600 28px var(--serif)}
+ul.lista{padding:0;list-style:none;margin:0 0 8px}
+ul.lista li{border-top:1px solid var(--line);padding:10px 0}
+ul.lista li:last-child{border-bottom:1px solid var(--line)}
+ul.lista span{display:block;color:var(--muted);font-size:14px}
+footer{margin-top:34px;color:var(--muted);font-size:14px;max-width:72ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Simulador de rotas de valorização de resíduos</h1>
+    <p class="lede">Escolha um resíduo e uma temperatura para ver o que os modelos verificados preveem. Cada número vem com a fonte e o limite de validade.</p>
+  </div>
+  <button class="theme" id="tema" type="button" aria-pressed="false">Tema escuro</button>
+</header>
+
+<div class="views" role="tablist" aria-label="Seções">
+  <button role="tab" id="tab-sim" aria-selected="true" aria-controls="v-sim" data-v="sim">Simulador</button>
+  <button role="tab" id="tab-mapa" aria-selected="false" aria-controls="v-mapa" data-v="mapa" tabindex="-1">Mapa e limites</button>
+</div>
+
+<section id="v-sim" role="tabpanel" aria-labelledby="tab-sim">
+  <div class="routes" role="tablist" aria-label="Rotas" id="rotas"></div>
+  <div class="stage">
+    <div class="panel" id="painel"></div>
+    <div class="panel" id="grafico"></div>
+  </div>
+</section>
+
+<section id="v-mapa" role="tabpanel" aria-labelledby="tab-mapa" hidden></section>
+
+<footer id="rodape"></footer>
+</div>
+
+<script type="application/json" id="dados">{"gerado_em":"2026-11-30","cantera":"3.2.0","arestas":{"total":135,"verificado":17,"mapeado":117,"pendente_acesso":1},"pet_pirolise_gibbs":[{"t1":400,"t2":500,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":32.71,"gas":{"H2":0.2454,"CO":0.0311,"CO2":0.2344,"CH4":0.1272,"H2O":0.3619,"outros":0.0}},{"t1":400,"t2":550,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":32.29,"gas":{"H2":0.3218,"CO":0.0684,"CO2":0.2231,"CH4":0.0964,"H2O":0.2904,"outros":0.0}},{"t1":400,"t2":600,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":31.46,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t1":400,"t2":650,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":30.09,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t1":400,"t2":700,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":28.31,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t1":400,"t2":750,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":26.59,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t1":400,"t2":800,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":25.37,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t1":400,"t2":850,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":24.68,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t1":400,"t2":900,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":24.33,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t1":400,"t2":950,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":24.16,"gas":{"H2":0.4943,"CO":0.4941,"CO2":0.0034,"CH4":0.0033,"H2O":0.0049,"outros":0.0}},{"t1":400,"t2":1000,"cera":60.0,"gas_pirolise":26.0,"solido_pirolise":14.0,"c_gr":24.08,"gas":{"H2":0.496,"CO":0.497,"CO2":0.0018,"CH4":0.0023,"H2O":0.0029,"outros":0.0}},{"t1":425,"t2":500,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":32.1,"gas":{"H2":0.2454,"CO":0.0311,"CO2":0.2344,"CH4":0.1272,"H2O":0.3619,"outros":0.0}},{"t1":425,"t2":550,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":31.68,"gas":{"H2":0.3218,"CO":0.0684,"CO2":0.2231,"CH4":0.0964,"H2O":0.2904,"outros":0.0}},{"t1":425,"t2":600,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":30.87,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t1":425,"t2":650,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":29.52,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t1":425,"t2":700,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":27.78,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t1":425,"t2":750,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":26.1,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t1":425,"t2":800,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":24.9,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t1":425,"t2":850,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":24.21,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t1":425,"t2":900,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":23.87,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t1":425,"t2":950,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":23.71,"gas":{"H2":0.4943,"CO":0.4941,"CO2":0.0034,"CH4":0.0033,"H2O":0.0049,"outros":0.0}},{"t1":425,"t2":1000,"cera":60.75,"gas_pirolise":26.5,"solido_pirolise":12.75,"c_gr":23.62,"gas":{"H2":0.496,"CO":0.497,"CO2":0.0018,"CH4":0.0023,"H2O":0.0029,"outros":0.0}},{"t1":450,"t2":500,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":31.48,"gas":{"H2":0.2454,"CO":0.0311,"CO2":0.2344,"CH4":0.1272,"H2O":0.3619,"outros":0.0}},{"t1":450,"t2":550,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":31.08,"gas":{"H2":0.3218,"CO":0.0684,"CO2":0.2231,"CH4":0.0964,"H2O":0.2904,"outros":0.0}},{"t1":450,"t2":600,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":30.28,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t1":450,"t2":650,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":28.96,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t1":450,"t2":700,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":27.25,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t1":450,"t2":750,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":25.6,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t1":450,"t2":800,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":24.42,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t1":450,"t2":850,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":23.75,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t1":450,"t2":900,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":23.42,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t1":450,"t2":950,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":23.25,"gas":{"H2":0.4943,"CO":0.4941,"CO2":0.0034,"CH4":0.0033,"H2O":0.0049,"outros":0.0}},{"t1":450,"t2":1000,"cera":61.5,"gas_pirolise":27.0,"solido_pirolise":11.5,"c_gr":23.17,"gas":{"H2":0.496,"CO":0.497,"CO2":0.0018,"CH4":0.0023,"H2O":0.0029,"outros":0.0}},{"t1":475,"t2":500,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":30.87,"gas":{"H2":0.2454,"CO":0.0311,"CO2":0.2344,"CH4":0.1272,"H2O":0.3619,"outros":0.0}},{"t1":475,"t2":550,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":30.47,"gas":{"H2":0.3218,"CO":0.0684,"CO2":0.2231,"CH4":0.0964,"H2O":0.2904,"outros":0.0}},{"t1":475,"t2":600,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":29.69,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t1":475,"t2":650,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":28.4,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t1":475,"t2":700,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":26.72,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t1":475,"t2":750,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":25.1,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t1":475,"t2":800,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":23.94,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t1":475,"t2":850,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":23.29,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t1":475,"t2":900,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":22.96,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t1":475,"t2":950,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":22.8,"gas":{"H2":0.4943,"CO":0.4941,"CO2":0.0034,"CH4":0.0033,"H2O":0.0049,"outros":0.0}},{"t1":475,"t2":1000,"cera":62.25,"gas_pirolise":27.5,"solido_pirolise":10.25,"c_gr":22.72,"gas":{"H2":0.496,"CO":0.497,"CO2":0.0018,"CH4":0.0023,"H2O":0.0029,"outros":0.0}},{"t1":500,"t2":500,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":30.26,"gas":{"H2":0.2454,"CO":0.0311,"CO2":0.2344,"CH4":0.1272,"H2O":0.3619,"outros":0.0}},{"t1":500,"t2":550,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":29.87,"gas":{"H2":0.3218,"CO":0.0684,"CO2":0.2231,"CH4":0.0964,"H2O":0.2904,"outros":0.0}},{"t1":500,"t2":600,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":29.1,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t1":500,"t2":650,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":27.83,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t1":500,"t2":700,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":26.19,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t1":500,"t2":750,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":24.6,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t1":500,"t2":800,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":23.47,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t1":500,"t2":850,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":22.83,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t1":500,"t2":900,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":22.5,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t1":500,"t2":950,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":22.35,"gas":{"H2":0.4943,"CO":0.4941,"CO2":0.0034,"CH4":0.0033,"H2O":0.0049,"outros":0.0}},{"t1":500,"t2":1000,"cera":63.0,"gas_pirolise":28.0,"solido_pirolise":9.0,"c_gr":22.27,"gas":{"H2":0.496,"CO":0.497,"CO2":0.0018,"CH4":0.0023,"H2O":0.0029,"outros":0.0}}],"ativacao_vapor":[{"t":600,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":600,"vapor":0.3,"retido":83.99,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t":600,"vapor":1.0,"retido":46.62,"gas":{"H2":0.3883,"CO":0.1316,"CO2":0.1959,"CH4":0.0675,"H2O":0.2167,"outros":0.0}},{"t":650,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":650,"vapor":0.3,"retido":81.42,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t":650,"vapor":1.0,"retido":38.05,"gas":{"H2":0.436,"CO":0.22,"CO2":0.1521,"CH4":0.0441,"H2O":0.1477,"outros":0.0001}},{"t":700,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":700,"vapor":0.3,"retido":78.08,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t":700,"vapor":1.0,"retido":26.94,"gas":{"H2":0.4634,"CO":0.3172,"CO2":0.1006,"CH4":0.0275,"H2O":0.0912,"outros":0.0001}},{"t":750,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":750,"vapor":0.3,"retido":74.87,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t":750,"vapor":1.0,"retido":16.22,"gas":{"H2":0.4768,"CO":0.3979,"CO2":0.0565,"CH4":0.017,"H2O":0.0518,"outros":0.0}},{"t":800,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":800,"vapor":0.3,"retido":72.57,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t":800,"vapor":1.0,"retido":8.57,"gas":{"H2":0.4839,"CO":0.4488,"CO2":0.0283,"CH4":0.0107,"H2O":0.0282,"outros":0.0001}},{"t":850,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":850,"vapor":0.3,"retido":71.27,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t":850,"vapor":1.0,"retido":4.23,"gas":{"H2":0.4887,"CO":0.4754,"CO2":0.0136,"CH4":0.007,"H2O":0.0153,"outros":0.0}},{"t":900,"vapor":0.0,"retido":100.0,"gas":{"H2":0.0,"CO":0.0,"CO2":0.0,"CH4":0.0,"H2O":0.0,"outros":1.0}},{"t":900,"vapor":0.3,"retido":70.61,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}},{"t":900,"vapor":1.0,"retido":2.05,"gas":{"H2":0.492,"CO":0.4881,"CO2":0.0066,"CH4":0.0047,"H2O":0.0085,"outros":0.0001}}],"ps_pirolise":[{"t":370,"estireno":67.48,"oleo":96.4,"gas":3.6,"solido":0.0,"medido":true},{"t":375,"estireno":67.38,"oleo":96.25,"gas":3.75,"solido":0.0,"medido":false},{"t":380,"estireno":67.27,"oleo":96.1,"gas":3.9,"solido":0.0,"medido":true},{"t":385,"estireno":67.2,"oleo":96.0,"gas":4.0,"solido":0.0,"medido":false},{"t":390,"estireno":67.13,"oleo":95.9,"gas":4.1,"solido":0.0,"medido":true},{"t":395,"estireno":66.74,"oleo":95.35,"gas":4.65,"solido":0.0,"medido":false},{"t":400,"estireno":66.36,"oleo":94.8,"gas":5.2,"solido":0.0,"medido":true}],"pet_glicolise":[{"t":165,"horas":28.667},{"t":166,"horas":25.536},{"t":167,"horas":22.759},{"t":168,"horas":20.295},{"t":169,"horas":18.107},{"t":170,"horas":16.163},{"t":171,"horas":14.435},{"t":172,"horas":12.899},{"t":173,"horas":11.532},{"t":174,"horas":10.315},{"t":175,"horas":9.231},{"t":176,"horas":8.265},{"t":177,"horas":7.403},{"t":178,"horas":6.635},{"t":179,"horas":5.949},{"t":180,"horas":5.337},{"t":181,"horas":4.79},{"t":182,"horas":4.301},{"t":183,"horas":3.864},{"t":184,"horas":3.473},{"t":185,"horas":3.123},{"t":186,"horas":2.809},{"t":187,"horas":2.529},{"t":188,"horas":2.277},{"t":189,"horas":2.051},{"t":190,"horas":1.849},{"t":191,"horas":1.667},{"t":192,"horas":1.504},{"t":193,"horas":1.357},{"t":194,"horas":1.225},{"t":195,"horas":1.107},{"t":196,"horas":1.0}],"versao_dados":"2026-11-30"}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('dados').textContent);
+const fmt = (v, d = 1) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const S = {rota: 'pet', t1: 450, t2: 700, tb: 700, vb: 0.3, tc: 385, td: 180};
+const GASES = [['H2','H₂','--h2'],['CO','CO','--co'],['CO2','CO₂','--co2'],['CH4','CH₄','--ch4'],['H2O','H₂O','--h2o'],['outros','outros','--outros']];
+
+const ROTAS = {
+  pet:  {titulo: 'PET → carbono sólido', sub: 'pirólise e depois equilíbrio dos gases'},
+  ativ: {titulo: 'Carbono → carvão ativado', sub: 'ativação com vapor de água'},
+  ps:   {titulo: 'Poliestireno → estireno', sub: 'pirólise entre 370 e 400 °C'},
+  bhet: {titulo: 'PET → monômero BHET', sub: 'glicólise com etilenoglicol'}
+};
+
+/* ---------- elementos reutilizáveis ---------- */
+function slider(k, rotulo, min, max, step, unidade) {
+  return `<div class="ctl"><label for="s-${k}"><span>${rotulo}</span><output id="o-${k}" for="s-${k}"></output></label>
+  <input type="range" id="s-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}">
+  <div class="ends"><span>${min} ${unidade}</span><span>${max} ${unidade}</span></div></div>`;
+}
+function barra(partes) {
+  const tot = partes.reduce((a, p) => a + p.v, 0) || 1;
+  const segs = partes.filter(p => p.v > 0).map(p => `<i style="width:${p.v / tot * 100}%;background:var(${p.cor})"></i>`).join('');
+  const leg = partes.map(p => `<li><b style="background:var(${p.cor})"></b>${p.nome} ${fmt(p.pct, 1)} %</li>`).join('');
+  return `<div class="bar" role="img" aria-label="${partes.map(p => p.nome + ' ' + fmt(p.pct, 1) + ' por cento').join(', ')}">${segs}</div><ul class="leg">${leg}</ul>`;
+}
+function gasBarra(g) {
+  return barra(GASES.map(([k, nome, cor]) => ({nome, cor, v: g[k], pct: g[k] * 100})));
+}
+
+/* ---------- gráfico SVG ---------- */
+function grafico(cfg) {
+  const W = 640, H = 340, m = {l: 54, r: cfg.mr || 92, t: 16, b: 48};
+  const sx = v => m.l + (v - cfg.x0) / (cfg.x1 - cfg.x0) * (W - m.l - m.r);
+  const sy = v => H - m.b - (v - cfg.y0) / (cfg.y1 - cfg.y0) * (H - m.t - m.b);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.alt}">`;
+  for (const t of cfg.yt) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${sy(t) + 4}" text-anchor="end">${fmt(t, cfg.yd || 0)}</text>`;
+  for (const t of cfg.xt) s += `<line x1="${sx(t)}" x2="${sx(t)}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="var(--line-strong)"/><text x="${sx(t)}" y="${H - m.b + 20}" text-anchor="middle">${t}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">${cfg.xl}</text>`;
+  s += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${cfg.yl}</text>`;
+  for (const se of cfg.series) {
+    const pts = se.p.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
+    s += `<polyline points="${pts}" fill="none" stroke="${se.forte ? 'var(--ink)' : 'var(--line-strong)'}" stroke-width="${se.forte ? 3 : 1.5}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (se.medidos) for (const [x, y, med] of se.medidos) s += `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" fill="${med ? 'var(--ink)' : 'var(--paper)'}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const u = se.p[se.p.length - 1];
+    if (se.nome) s += `<text class="lbl" x="${sx(u[0]) + 8}" y="${sy(u[1]) + 4}">${se.nome}</text>`;
+  }
+  const mk = cfg.marca;
+  s += `<line x1="${sx(mk.x)}" x2="${sx(mk.x)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--focus)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  s += `<circle cx="${sx(mk.x)}" cy="${sy(mk.y)}" r="7" fill="var(--focus)" stroke="var(--paper)" stroke-width="2"/>`;
+  const anc = sx(mk.x) > W - m.r - 90 ? 'end' : 'start', dx = anc === 'end' ? -12 : 12;
+  s += `<text class="val" x="${sx(mk.x) + dx}" y="${sy(mk.y) - 12}" text-anchor="${anc}">${mk.txt}</text></svg>`;
+  return s;
+}
+
+/* ---------- rotas ---------- */
+const R = {};
+R.pet = {
+  controles: () => slider('t1', 'Temperatura da pirólise', 400, 500, 25, '°C') + slider('t2', 'Temperatura do equilíbrio', 500, 1000, 50, '°C'),
+  ponto: () => D.pet_pirolise_gibbs.find(x => x.t1 === S.t1 && x.t2 === S.t2),
+  render(el, gr) {
+    const p = this.ponto(), med = S.t1 === 400 || S.t1 === 500;
+    el.innerHTML = `<p class="big">${fmt(p.c_gr)}<span>%</span></p>
+      <p class="cap">do carbono do PET termina como carbono sólido (grafite) no equilíbrio.</p>
+      <span class="badge ok">Equilíbrio termodinâmico a 1 atm</span><span class="badge">${med ? 'Pirólise: ponto medido' : 'Pirólise: interpolada entre 400 e 500 °C'}</span>
+      <h3>Pirólise a ${S.t1} °C</h3>
+      ${barra([{nome: 'cera', cor: '--cera', v: p.cera, pct: p.cera}, {nome: 'gás', cor: '--gas', v: p.gas_pirolise, pct: p.gas_pirolise}, {nome: 'sólido', cor: '--solido', v: p.solido_pirolise, pct: p.solido_pirolise}])}
+      <h3>Gás no equilíbrio a ${S.t2} °C</h3>${gasBarra(p.gas)}
+      <details><summary>Limites deste resultado</summary><ul>
+        <li>Só a cera que sai na pirólise é descontada; o restante (${fmt(100 - p.cera, 1)} % do material) entra no cálculo de equilíbrio. A cera é tratada como se tivesse a mesma composição do PET.</li>
+        <li>Equilíbrio mostra o limite termodinâmico, não a cinética: o rendimento real depende de tempo, reator e contato.</li>
+        <li>A correlação de pirólise (Çit et al., 2010) vale de 400 a 500 °C; fora disso o modelo não extrapola.</li>
+        <li>Cálculo com Cantera, GRI-Mech 3.0 e dados termodinâmicos complementares (Burcat), grafite como fase sólida.</li></ul></details>`;
+    const ser = [400, 425, 450, 475, 500].map(t1 => ({nome: t1 === S.t1 ? `pirólise ${t1} °C` : '', forte: t1 === S.t1,
+      p: D.pet_pirolise_gibbs.filter(x => x.t1 === t1).map(x => [x.t2, x.c_gr])}));
+    ser.sort((a, b) => a.forte - b.forte);
+    gr.innerHTML = `<h2>Carbono sólido formado por temperatura de equilíbrio</h2><p class="muted">A linha escura é a pirólise escolhida; as cinzas são as outras quatro.</p>` +
+      grafico({x0: 500, x1: 1000, y0: 0, y1: 40, xt: [500, 600, 700, 800, 900, 1000], yt: [0, 10, 20, 30, 40], xl: 'Temperatura do equilíbrio (°C)', yl: 'Carbono do PET que vira sólido (%)',
+        series: ser, marca: {x: S.t2, y: p.c_gr, txt: fmt(p.c_gr) + ' %'}, alt: `Carbono sólido de ${fmt(p.c_gr)} por cento a ${S.t2} graus no equilíbrio, com pirólise a ${S.t1} graus.`});
+  }
+};
+R.ativ = {
+  controles: () => slider('tb', 'Temperatura de ativação', 600, 900, 50, '°C') + `<div class="ctl"><div class="lab"><span id="lv">Vapor por carbono (mol/mol)</span></div>
+    <div class="seg" role="group" aria-labelledby="lv">${[0, 0.3, 1].map(v => `<button type="button" data-vb="${v}" aria-pressed="${S.vb === v}">${fmt(v, 1)}${v === 0 ? ' (sem vapor)' : ''}</button>`).join('')}</div></div>`,
+  ponto: () => D.ativacao_vapor.find(x => x.t === S.tb && x.vapor === S.vb),
+  render(el, gr) {
+    const p = this.ponto();
+    el.innerHTML = `<p class="big">${fmt(p.retido)}<span>%</span></p>
+      <p class="cap">do carbono continua sólido depois da ativação${S.vb === 0 ? ' (sem vapor, o carbono não reage)' : ''}.</p>
+      <span class="badge ok">Equilíbrio termodinâmico a 1 atm</span><span class="badge">${S.vb === 0 ? 'Controle sem vapor' : 'Vapor adicionado: ' + fmt(S.vb, 1) + ' mol por mol de C'}</span>
+      <h3>Gás formado a ${S.tb} °C</h3>${S.vb === 0 ? '<p class="muted">Sem vapor não há gás.</p>' : gasBarra(p.gas)}
+      <details><summary>Limites deste resultado</summary><ul>
+        <li>O modelo mede quanta massa de carbono sobra. Ele não prevê porosidade nem área superficial, que são o que define um bom carvão ativado.</li>
+        <li>O resultado não depende de onde veio o carbono: o cálculo trata o carbono sólido como uma única espécie.</li>
+        <li>Valores de vapor testados: 0, 0,3 e 1,0 mol de H₂O por mol de C. Entre eles não há cálculo.</li></ul></details>`;
+    const ser = [0, 0.3, 1].map(v => ({nome: 'vapor ' + fmt(v, 1), forte: v === S.vb, p: D.ativacao_vapor.filter(x => x.vapor === v).map(x => [x.t, x.retido])}));
+    ser.sort((a, b) => a.forte - b.forte);
+    gr.innerHTML = `<h2>Carbono que permanece sólido</h2><p class="muted">Quanto mais vapor e mais calor, mais carbono é consumido.</p>` +
+      grafico({x0: 600, x1: 900, y0: 0, y1: 100, xt: [600, 650, 700, 750, 800, 850, 900], yt: [0, 20, 40, 60, 80, 100], xl: 'Temperatura de ativação (°C)', yl: 'Carbono que permanece sólido (%)',
+        series: ser, marca: {x: S.tb, y: p.retido, txt: fmt(p.retido) + ' %'}, alt: `${fmt(p.retido)} por cento do carbono permanece sólido a ${S.tb} graus com ${fmt(S.vb, 1)} de vapor por carbono.`});
+  }
+};
+R.ps = {
+  controles: () => slider('tc', 'Temperatura da pirólise', 370, 400, 5, '°C'),
+  ponto: () => D.ps_pirolise.find(x => x.t === S.tc),
+  render(el, gr) {
+    const p = this.ponto();
+    el.innerHTML = `<p class="big">${fmt(p.estireno)}<span>%</span></p>
+      <p class="cap">da massa de poliestireno vira estireno.</p>
+      <span class="badge ok">${p.medido ? 'Ponto medido no estudo' : 'Interpolado entre pontos medidos'}</span><span class="badge">Pirólise isotérmica</span>
+      <h3>Produtos da pirólise a ${S.tc} °C</h3>
+      ${barra([{nome: 'óleo', cor: '--cera', v: p.oleo, pct: p.oleo}, {nome: 'gás', cor: '--gas', v: p.gas, pct: p.gas}, {nome: 'sólido', cor: '--solido', v: p.solido, pct: p.solido}])}
+      <details><summary>Limites deste resultado</summary><ul>
+        <li>Valem só de 370 a 400 °C, a única faixa com rendimento numérico verificado (Kim et al., 1999). Fora dela o modelo recusa o cálculo em vez de extrapolar.</li>
+        <li>Medido em 370, 380, 390 e 400 °C. Os demais pontos são interpolados.</li>
+        <li>Assume que 70 % do óleo é estireno em todas as temperaturas; o estudo informa esse número como média geral, não por temperatura.</li></ul></details>`;
+    const pts = D.ps_pirolise;
+    gr.innerHTML = `<h2>Estireno por temperatura</h2><p class="muted">Pontos cheios são medidos; os vazados são interpolados.</p>` +
+      grafico({x0: 370, x1: 400, y0: 0, y1: 100, xt: [370, 380, 390, 400], yt: [0, 20, 40, 60, 80, 100], xl: 'Temperatura (°C)', yl: 'Estireno (% da massa de PS)', mr: 30,
+        series: [{forte: true, p: pts.map(x => [x.t, x.estireno]), medidos: pts.map(x => [x.t, x.estireno, x.medido])}], marca: {x: S.tc, y: p.estireno, txt: fmt(p.estireno) + ' %'},
+        alt: `${fmt(p.estireno)} por cento de estireno a ${S.tc} graus.`});
+  }
+};
+R.bhet = {
+  controles: () => slider('td', 'Temperatura da glicólise', 165, 196, 1, '°C'),
+  ponto: () => D.pet_glicolise.find(x => x.t === S.td),
+  render(el, gr) {
+    const p = this.ponto(), ancora = S.td === 196;
+    el.innerHTML = `<p class="big">${fmt(p.horas)}<span>h</span></p>
+      <p class="cap">para chegar a cerca de 80 % de rendimento em BHET (monômero do PET).</p>
+      <span class="badge ok">${ancora ? 'Ponto medido (196 °C, 1 h)' : 'Estimado por Arrhenius'}</span><span class="badge">Catalisador Na₂CO₃</span>
+      <details open><summary>Limites deste resultado</summary><ul>
+        <li>Há um único ponto medido: 80 % de BHET em 1 h a 196 °C. As outras temperaturas reescalam esse tempo com a energia de ativação (185 kJ/mol); não é uma curva ajustada.</li>
+        <li>O número só vale para o sistema do estudo (López-Fonseca et al., 2011): etilenoglicol : PET de 7,6 : 1 em mol, partículas de 0,25 mm e agitação de 600 rpm.</li>
+        <li>O produto é monômero, não carbono sólido; esta rota não se encadeia com as de carvão.</li></ul></details>`;
+    const pts = D.pet_glicolise;
+    gr.innerHTML = `<h2>Tempo para chegar a 80 % de BHET</h2><p class="muted">Cada 10 °C a menos multiplica o tempo.</p>` +
+      grafico({x0: 165, x1: 196, y0: 0, y1: Math.ceil(Math.max(...pts.map(x => x.horas)) / 5) * 5, xt: [165, 170, 175, 180, 185, 190, 196],
+        yt: Array.from({length: Math.ceil(Math.max(...pts.map(x => x.horas)) / 5) + 1}, (_, i) => i * 5), xl: 'Temperatura (°C)', yl: 'Tempo estimado (h)', mr: 30,
+        series: [{forte: true, p: pts.map(x => [x.t, x.horas]), medidos: [[196, 1, true]]}], marca: {x: S.td, y: p.horas, txt: fmt(p.horas) + ' h'},
+        alt: `${fmt(p.horas)} horas para 80 por cento de BHET a ${S.td} graus.`});
+  }
+};
+
+/* ---------- montagem ---------- */
+const $ = id => document.getElementById(id);
+function montarRotas() {
+  $('rotas').innerHTML = Object.entries(ROTAS).map(([k, r]) =>
+    `<button role="tab" type="button" data-r="${k}" aria-selected="${S.rota === k}" tabindex="${S.rota === k ? 0 : -1}">${r.titulo}<small>${r.sub}</small></button>`).join('');
+}
+function montarRota() {
+  const r = R[S.rota];
+  $('painel').innerHTML = `<h2>${ROTAS[S.rota].titulo}</h2>` + r.controles() + `<div class="result" id="res" aria-live="polite"></div>`;
+  atualizar();
+}
+function atualizar() {
+  const r = R[S.rota];
+  for (const o of document.querySelectorAll('output[id^="o-"]')) o.textContent = S[o.id.slice(2)] + ' °C';
+  r.render($('res'), $('grafico'));
+}
+function montarMapa() {
+  const a = D.arestas;
+  const item = (t, d) => `<li><strong>${t}</strong><span>${d}</span></li>`;
+  $('v-mapa').innerHTML = `
+  <h2>O que já foi mapeado</h2>
+  <p class="lede">O roteador conecta resíduos a produtos. Só uma parte dos caminhos tem modelo numérico verificado contra a literatura.</p>
+  <dl class="facts"><div><dt>Caminhos mapeados</dt><dd>${a.total}</dd></div><div><dt>Com dado verificado</dt><dd>${a.verificado}</dd></div>
+  <div><dt>Só na literatura, sem modelo</dt><dd>${a.mapeado}</dd></div><div><dt>Aguardando acesso à fonte</dt><dd>${a.pendente_acesso}</dd></div></dl>
+  <h3>Simuláveis nesta página (4)</h3><ul class="lista">
+  ${item('PET → carbono sólido e gases', 'Pirólise (Çit et al., 2010) e equilíbrio termodinâmico')}
+  ${item('Carbono → carvão ativado', 'Equilíbrio com vapor de água')}
+  ${item('Poliestireno → estireno', 'Kim et al., 1999')}
+  ${item('PET → BHET', 'López-Fonseca et al., 2011')}</ul>
+  <h3>Resultado de um estudo, sem modelo (4)</h3><ul class="lista">
+  ${item('Algodão → carvão: a pirólise a 575 °C dá um carvão com 75,6 % de carbono', 'Arjona et al., 2024, J. Environ. Chem. Eng. 12:114730')}
+  ${item('Fosfogesso → gesso: 95,35 % de pureza de CaSO₄·2H₂O, por flotação e lixiviação ácida', 'Dong et al., 2024, Minerals 14(5):471')}
+  ${item('Lodo de semicondutor → clínquer: com 9 % e 12 % do cru substituído, a formação fica quase completa a 1300 °C', 'Mend et al., 2025, Materials 18(17):4202')}
+  ${item('Lignina kraft: pirólise rápida entre 400 e 600 °C com zeólito ZSM-5, voltada a alquilfenóis e aromáticos; o carvão é um dos subprodutos', 'Lazaridis et al., 2018, Frontiers in Chemistry 6:295')}</ul>
+  <h3>Há modelo, fora desta página (9)</h3>
+  <p class="muted">Ainda em validação ou com limites que pedem mais cuidado: hidrólise de peptídeo, descarboxilação de aminoácidos (térmica e enzimática), moagem de PET com NaOH, erosão superficial de PET, redox de gás e pirólise cinética de PET, poliestireno e pneus.</p>
+  <h3>Como ler os números</h3>
+  <ul><li>Equilíbrio é o limite termodinâmico, não uma previsão de reator.</li>
+  <li>Onde há poucos pontos medidos, o resto é interpolação e vem marcado assim.</li>
+  <li>Alguns caminhos entre resíduos e produtos podem estar cobertos por patentes de terceiros. Esta página não avalia liberdade de operação.</li>
+  <li>Os resultados orientam estudo e comparação. Não substituem ensaio nem projeto de processo.</li></ul>`;
+}
+function ver(v) {
+  for (const b of document.querySelectorAll('.views button')) { const on = b.dataset.v === v; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  $('v-sim').hidden = v !== 'sim'; $('v-mapa').hidden = v !== 'mapa';
+}
+document.querySelector('.views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ver(b.dataset.v); });
+document.querySelector('.views').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const v = $('tab-sim').getAttribute('aria-selected') === 'true' ? 'mapa' : 'sim'; ver(v); $('tab-' + v).focus(); }
+});
+$('rotas').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.rota = b.dataset.r; montarRotas(); montarRota();
+});
+$('rotas').addEventListener('keydown', e => {
+  const ks = Object.keys(ROTAS), i = ks.indexOf(S.rota);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    S.rota = ks[(i + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; montarRotas(); montarRota(); $('rotas').querySelector('[aria-selected="true"]').focus();
+  }
+});
+$('painel').addEventListener('input', e => { const k = e.target.dataset.k; if (k) { S[k] = +e.target.value; atualizar(); } });
+$('painel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-vb]'); if (!b) return;
+  S.vb = +b.dataset.vb; for (const x of document.querySelectorAll('button[data-vb]')) x.setAttribute('aria-pressed', x === b); atualizar();
+});
+$('tema').addEventListener('click', () => {
+  const r = document.documentElement, escuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = escuro ? 'light' : 'dark'; $('tema').textContent = escuro ? 'Tema escuro' : 'Tema claro'; $('tema').setAttribute('aria-pressed', !escuro);
+});
+$('rodape').textContent = `Dados calculados em 30/11/2026 com Cantera ${D.cantera} (GRI-Mech 3.0 e dados termodinâmicos de Burcat). Resultados pré-calculados: a página não executa o modelo.`;
+montarRotas(); montarRota(); montarMapa();
+</script>
+</body>
+</html>
