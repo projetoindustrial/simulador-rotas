@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulador de rotas de valorização de resíduos</title>
 <meta name="description" content="Resultados de modelos verificados para transformar resíduos plásticos em carbono sólido, carvão ativado e monômeros, com a fonte e o limite de cada número.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#EDEFEE; --paper:#F8F9F7; --ink:#1C2428; --muted:#56626A; --line:#CBD2D4; --line-strong:#8E9AA0;
@@ -15,7 +12,7 @@
   --cera:#B8893D; --gas:#6F9AAA; --solido:#3A4146;
   --h2:#3E7C8C; --co:#B5532F; --co2:#8C8F5E; --ch4:#7C6A9C; --h2o:#8FB7C9; --outros:#B9BEBF;
   --heat:linear-gradient(90deg,#5E2417 0%,#A8431F 28%,#E08A2E 58%,#F2C879 82%,#FBF1D6 100%);
-  --serif:"Newsreader",Georgia,"Times New Roman",serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -103,6 +100,7 @@ select{width:100%;font:500 16px var(--sans);color:var(--ink);background:var(--bg
   </div>
   <button class="theme" id="tema" type="button" aria-pressed="false">Tema escuro</button>
 </header>
+<main>
 <aside class="aviso" aria-label="Aviso sobre os resultados"><strong>Consulta a resultados já calculados</strong>
 <p id="aviso-txt"></p></aside>
 
@@ -121,6 +119,7 @@ select{width:100%;font:500 16px var(--sans);color:var(--ink);background:var(--bg
 
 <section id="v-mapa" role="tabpanel" aria-labelledby="tab-mapa" hidden></section>
 
+</main>
 <footer id="rodape"></footer>
 </div>
 
