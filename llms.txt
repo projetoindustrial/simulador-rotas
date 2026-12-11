@@ -1,0 +1,14 @@
+# Simulador de rotas de valorização de resíduos
+
+> Resultados de modelos verificados para transformar resíduos plásticos em carbono sólido, carvão ativado e monômeros, com a fonte e o limite de cada número.
+
+## Páginas
+- [Simulador](https://projetoindustrial.github.io/simulador-rotas/): resultados pré-calculados
+
+## Dados
+- [dados_simulador.json](https://projetoindustrial.github.io/simulador-rotas/dados_simulador.json)
+
+## Aviso
+Resultados pré-calculados de modelos verificados; cada número traz a fonte e o limite. Não substitui projeto ou parecer técnico.
+
+Índice geral: [Projeto Industrial](https://projetoindustrial.github.io/)
