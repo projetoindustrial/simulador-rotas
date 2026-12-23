@@ -4,6 +4,7 @@
 
 ## Páginas
 - [Simulador](https://projetoindustrial.github.io/simulador-rotas/): resultados pré-calculados
+- [Fontes](https://projetoindustrial.github.io/simulador-rotas/fontes/): levantamento de literatura, níveis de confirmação e lacunas
 
 ## Dados
 - [dados_simulador.json](https://projetoindustrial.github.io/simulador-rotas/dados_simulador.json)
