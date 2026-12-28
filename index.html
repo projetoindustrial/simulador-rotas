@@ -108,7 +108,7 @@ select{width:100%;font:500 16px var(--sans);color:var(--ink);background:var(--bg
 </header>
 <p style="max-width:720px;margin:0 auto 12px;padding:0 16px"><a href="fontes/">Fontes: levantamento de literatura e lacunas →</a></p>
 <main id="conteudo">
-<aside class="aviso" aria-label="Aviso sobre os resultados"><strong>Consulta a resultados já calculados</strong>
+<aside class="aviso" aria-label="Aviso sobre os resultados"><strong>Resultados pré-calculados</strong>
 <p id="aviso-txt"></p></aside>
 
 <div class="views" role="tablist" aria-label="Seções">
@@ -367,8 +367,8 @@ $('tema').addEventListener('click', () => {
   const r = document.documentElement, escuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   r.dataset.theme = escuro ? 'light' : 'dark'; $('tema').textContent = escuro ? 'Tema escuro' : 'Tema claro'; $('tema').setAttribute('aria-pressed', !escuro);
 });
-$('aviso-txt').textContent = `Os ${TOTAL.toLocaleString('pt-BR')} resultados desta página foram calculados antes, com o modelo rodando fora daqui. O que você escolhe seleciona uma combinação que já tem resposta; a página não executa nenhum modelo e não calcula valores fora da grade.`;
-$('rodape').textContent = `Dados calculados em 30/11/2026 com Cantera ${D.cantera} (GRI-Mech 3.0 e dados termodinâmicos de Burcat). Em ${D.avisos} pontos o solver principal avisou falta de convergência e o resultado veio do solver reserva; todos passaram na conferência de balanço de carbono, hidrogênio e oxigênio. ${NULOS} ponto não convergiu e aparece como indisponível.`;
+$('aviso-txt').textContent = `Resultados pré-calculados (${TOTAL.toLocaleString('pt-BR')} combinações). A página só consulta a grade — não executa o modelo nem inventa valores fora dela.`;
+$('rodape').textContent = `Calculado em 30/11/2026 (Cantera ${D.cantera}, GRI-Mech 3.0 e dados de Burcat). Em ${D.avisos} pontos usou-se o solver reserva após falha de convergência; os balanços de C, H e O foram conferidos. ${NULOS} ponto permanece indisponível.`;
 montarRotas(); montarRota(); montarMapa();
 </script>
 <nav aria-label="Veja também" style="max-width:720px;margin:24px auto;padding:0 16px 24px;font-size:.9rem"><strong>Veja também:</strong> <a href="https://projetoindustrial.github.io/caderno/">Caderno (cálculos de processo)</a> · <a href="https://projetoindustrial.github.io/planta-virtual-site/">Planta Virtual</a></nav>
