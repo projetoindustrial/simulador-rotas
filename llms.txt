@@ -9,6 +9,10 @@
 ## Dados
 - [dados_simulador.json](https://projetoindustrial.github.io/simulador-rotas/dados_simulador.json)
 
+## Relacionados
+- [ID Polímero](https://projetoindustrial.github.io/id-polimero/)
+- [Playbooks de ativo](https://projetoindustrial.github.io/playbooks-de-ativo/)
+
 ## Aviso
 Resultados pré-calculados de modelos verificados; cada número traz a fonte e o limite. Não substitui projeto ou parecer técnico.
 
